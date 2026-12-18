@@ -6,21 +6,14 @@ import (
 	"testing"
 )
 
-func TestResolveAndPaths(t *testing.T) {
+func TestGoogleTokenPath(t *testing.T) {
 	t.Setenv("XDG_DATA_HOME", "/data")
-	t.Setenv("XDG_RUNTIME_DIR", "/run/user")
-	d, err := Resolve()
+	got, err := GoogleTokenPath()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := d.PermanentDB(), filepath.Join("/data", "cli", "cli.sqlite3"); got != want {
+	if want := filepath.Join("/data", "cli", "google", "oauth-token.json"); got != want {
 		t.Fatalf("got %q want %q", got, want)
-	}
-	if got, want := d.GoogleToken(), filepath.Join("/data", "cli", "google", "oauth-token.json"); got != want {
-		t.Fatalf("got %q want %q", got, want)
-	}
-	if got, err := d.RuntimeApp("voca"); err != nil || got != filepath.Join("/run/user", "cli", "voca") {
-		t.Fatalf("RuntimeApp = %q, %v", got, err)
 	}
 }
 
@@ -35,22 +28,10 @@ func TestDataHomeMustBeAbsolute(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Setenv("XDG_DATA_HOME", tt.data)
-			if _, err := Resolve(); err == nil {
+			if _, err := GoogleTokenPath(); err == nil {
 				t.Fatal("expected error")
 			}
 		})
-	}
-}
-
-func TestRelativeRuntimeDirIsUnavailable(t *testing.T) {
-	t.Setenv("XDG_DATA_HOME", t.TempDir())
-	t.Setenv("XDG_RUNTIME_DIR", "relative/run")
-	d, err := Resolve()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := d.RuntimeApp("voca"); err == nil {
-		t.Fatal("expected relative runtime directory to be rejected")
 	}
 }
 
@@ -68,17 +49,5 @@ func TestEnsurePrivateDirCorrectsMode(t *testing.T) {
 	}
 	if info.Mode().Perm() != 0700 {
 		t.Fatalf("mode = %o", info.Mode().Perm())
-	}
-}
-
-func TestRuntimeRequiresEnvironment(t *testing.T) {
-	t.Setenv("XDG_DATA_HOME", t.TempDir())
-	t.Setenv("XDG_RUNTIME_DIR", "")
-	d, err := Resolve()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := d.RuntimeDB(); err == nil {
-		t.Fatal("expected error")
 	}
 }

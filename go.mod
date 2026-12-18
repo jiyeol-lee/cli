@@ -3,11 +3,8 @@ module github.com/jiyeol-lee/cli
 go 1.26
 
 require (
-	github.com/mattn/go-sqlite3 v1.14.50
-	golang.org/x/net v0.58.0
 	golang.org/x/oauth2 v0.36.0
 	google.golang.org/api v0.293.0
-	gopkg.in/yaml.v3 v3.0.1
 )
 
 require (
@@ -28,6 +25,7 @@ require (
 	go.opentelemetry.io/otel/metric v1.45.0 // indirect
 	go.opentelemetry.io/otel/trace v1.45.0 // indirect
 	golang.org/x/crypto v0.55.0 // indirect
+	golang.org/x/net v0.58.0 // indirect
 	golang.org/x/sys v0.47.0 // indirect
 	golang.org/x/text v0.41.0 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20260819154853-08b0e4226688 // indirect
